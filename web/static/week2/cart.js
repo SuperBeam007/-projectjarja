@@ -1,0 +1,78 @@
+// src/week4/cart.ts
+var products = [
+  { id: "notebook", name: "สมุดบันทึก" },
+  { id: "pen", name: "ปากกาสีน้ำเงิน" }
+];
+var cart = [];
+function requiredElement(selector) {
+  const element = document.querySelector(selector);
+  if (!(element instanceof HTMLElement))
+    throw new Error("ไม่พบ element: " + selector);
+  return element;
+}
+var catalog = requiredElement("#catalog");
+var cartItems = requiredElement("#cart-items");
+var cartCount = requiredElement("#cart-count");
+var cartEmpty = requiredElement("#cart-empty");
+var cartFeedback = requiredElement("#cart-feedback");
+function renderCart() {
+  cartItems.replaceChildren();
+  let total = 0;
+  for (const item of cart) {
+    const product = products.find((entry) => entry.id === item.productId);
+    if (!product)
+      continue;
+    total += item.quantity;
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = product.name + " — " + item.quantity + " ชิ้น";
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.dataset.removeProduct = product.id;
+    removeButton.textContent = "ลบ 1 ชิ้น";
+    removeButton.setAttribute("aria-label", "ลบ " + product.name + " 1 ชิ้น");
+    row.append(label, document.createTextNode(" "), removeButton);
+    cartItems.append(row);
+  }
+  cartCount.textContent = String(total);
+  cartEmpty.hidden = total > 0;
+}
+catalog.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof Element))
+    return;
+  const button = target.closest("button[data-add-product]");
+  if (!(button instanceof HTMLButtonElement) || !catalog.contains(button))
+    return;
+  const product = products.find((entry) => entry.id === button.dataset.addProduct);
+  const card = button.closest(".product-card");
+  if (!product || !card)
+    return;
+  const input = card.querySelector("input.quantity-input");
+  const error = card.querySelector(".field-error");
+  if (!(input instanceof HTMLInputElement) || !error)
+    return;
+  const quantity = input.valueAsNumber;
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+    error.textContent = "ใส่จำนวนเต็ม 1–99 ชิ้น";
+    input.setAttribute("aria-invalid", "true");
+    cartFeedback.textContent = "ยังไม่ได้เพิ่มสินค้า กรุณาตรวจจำนวน";
+    return;
+  }
+  error.textContent = "";
+  input.removeAttribute("aria-invalid");
+  const existing = cart.find((item) => item.productId === product.id);
+  if (existing && existing.quantity + quantity > 99) {
+    error.textContent = "จำนวนรวมต่อสินค้าในตะกร้าต้องไม่เกิน 99 ชิ้น";
+    input.setAttribute("aria-invalid", "true");
+    cartFeedback.textContent = "ยังไม่ได้เพิ่มสินค้า กรุณาตรวจจำนวน";
+    return;
+  }
+  if (existing) {
+    existing.quantity += quantity;
+  } else {
+    cart.push({ productId: product.id, quantity });
+  }
+  cartFeedback.textContent = "เพิ่ม " + product.name + " จำนวน " + quantity + " ชิ้น";
+  renderCart();
+});

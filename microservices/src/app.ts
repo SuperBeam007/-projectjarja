@@ -2,6 +2,8 @@ import { Elysia, t } from "elysia";
 import { getCatalogProducts } from "./catalog";
 import { db } from "./db/client";
 import { productsRoutes } from "./products";
+import { authDemoRoutes } from './auth';
+
 
 const CatalogProductSchema = t.Object({
   id: t.String(),
@@ -27,7 +29,7 @@ const CatalogValidationErrorSchema = t.Object({
 
 
 export const app = new Elysia()
-  .get("/health",() => ({ status: "ok" as const }), {
+  .use(authDemoRoutes).get("/health",() => ({ status: "ok" as const }), {
       response: t.Object({ status: t.Literal("ok") }),
     }
   )
@@ -55,5 +57,6 @@ export const app = new Elysia()
   )
 
   .use(productsRoutes(db));
+
 
 

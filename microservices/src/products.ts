@@ -157,7 +157,3 @@ export const productsRoutes = (db: AppDb) =>
     params: t.Object({ code: t.String() }),
   },
 );
-
-
-
-
