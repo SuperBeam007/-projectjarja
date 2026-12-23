@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { authDemoRoutes } from '../src/auth';
 
-// Week 7 Act 3: 4 tests ครอบคลุม 5 ผลตอบกลับ ตาม docs/contracts/week7-auth-demo.v1.md
-// หมายเหตุ: ใช้ handle(Request) ทดสอบใน process ไม่ได้ยืนยันว่า server เปิด port
-
 const BASE = 'http://localhost/api/v1/week7/demo';
 
 const call = (path: string, sessionId?: string) =>
@@ -18,7 +15,7 @@ const UNAUTHENTICATED = { error: { code: 'UNAUTHENTICATED' } };
 describe('week7 auth demo', () => {
   test('ไม่มี cookie และ session ไม่รู้จัก -> 401 UNAUTHENTICATED (2 ผลตอบกลับ)', async () => {
     for (const sid of [undefined, 'unknown']) {
-      const res = await call('/products', sid);
+      const res = await call('/resources', sid);
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual(UNAUTHENTICATED);
     }
